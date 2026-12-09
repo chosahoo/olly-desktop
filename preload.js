@@ -33,7 +33,7 @@ contextBridge.exposeInMainWorld('allyDesktop', {
   idleSeconds: () => ipcRenderer.invoke('ally:idle-seconds'),
   // 글 복사 — 창 포커스와 무관하게 (2026-11-10)
   copyText: (text) => ipcRenderer.invoke('ally:copy-text', String(text || '').slice(0, 2000)),
-  // 사진 복사 — PNG 바이트를 넘기면 클립보드에 넣는다 (2026-12-09, 0.1.26)
+  // 사진 복사 — PNG 바이트를 넘기면 클립보드에 넣는다 (2026-12-09, 0.1.27)
   copyImage: (bytes) => ipcRenderer.invoke('ally:copy-image', bytes),
   getInfo: () => ipcRenderer.invoke('ally:get-info'),
   setOpenAtLogin: (on) => ipcRenderer.invoke('ally:set-open-at-login', Boolean(on)),
