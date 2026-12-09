@@ -1120,7 +1120,7 @@ ipcMain.handle('ally:get-info', (event) => {
     update: updateInfo(),
     canUpdate: Boolean(updater) || STORE, // 스토어 판은 '업데이트 확인' 이 스토어를 연다
     // 이 판이 할 줄 아는 것 — 웹은 이걸 보고 단추·설정 칸을 그린다(옛 판엔 없다)
-    features: ['capture', 'roomWindow', 'notifyHide', 'notifyPop', 'systemIdle', 'copyText'],
+    features: ['capture', 'roomWindow', 'notifyHide', 'notifyPop', 'systemIdle', 'copyText', 'copyImage'],
   };
 });
 /*
@@ -1138,6 +1138,22 @@ ipcMain.handle('ally:copy-text', (event, text) => {
   if (!t) return false;
   clipboard.writeText(t);
   return true;
+});
+/*
+  사진 복사 (2026-12-09 CSR '메신저에서 첨부 이미지 복사가 안 된다') — 이 창은 권한 요청을 전부 거절해서(위 setPermissionRequestHandler)
+  웹의 navigator.clipboard.write 가 막힌다. 웹이 PNG 바이트를 넘기면 여기서 클립보드에 넣는다(캡처와 같은 방식). 30MB 까지.
+*/
+ipcMain.handle('ally:copy-image', async (event, bytes) => {
+  if (!fromOurWindow(event)) return false;
+  try {
+    const png = Buffer.from(bytes || []);
+    // PNG 머리(89 50 4E 47)가 아니면 받지 않는다
+    if (png.length < 8 || png.length > 30 * 1024 * 1024 || png.readUInt32BE(0) !== 0x89504e47) return false;
+    await clipboard.write([new ClipboardItem({ 'image/png': new Blob([png], { type: 'image/png' }) })]);
+    return true;
+  } catch {
+    return false;
+  }
 });
 ipcMain.handle('ally:set-open-at-login', (event, on) => {
   if (!fromOurWindow(event)) return false;
